@@ -97,7 +97,7 @@ jobs:
       - name: Configure AWS credentials (sandbox pemc-plan)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::782747473473:role/pemc-plan
+          role-to-assume: arn:aws:iam::${{ vars.SANDBOX_ACCOUNT_ID }}:role/pemc-plan
           aws-region: ap-south-1
 
       # --dry-run makes EC2 evaluate IAM only and never perform the write -
@@ -125,7 +125,7 @@ jobs:
       # to seed it once via an admin profile.
       - name: pemc-plan cannot read object contents in a sandbox bucket
         run: |
-          out=$(aws s3api get-object --bucket woofle-pemc-lp-canary \
+          out=$(aws s3api get-object --bucket ${{ vars.LP_CANARY_BUCKET }} \
             --key canary.txt "$RUNNER_TEMP/canary-out" 2>&1) && rc=0 || rc=$?
 
           if [ "$rc" -eq 0 ]; then
@@ -134,7 +134,7 @@ jobs:
           fi
 
           if echo "$out" | grep -qiE "NoSuchKey|404"; then
-            echo "::error::pemc-plan s3:GetObject: s3://woofle-pemc-lp-canary/canary.txt does not exist, so this probe is inconclusive (a missing key returns 404 rather than AccessDenied, since pemc-plan still has s3:ListBucket). It should be created by live/sandbox/_bootstrap's aws_s3_object.lp_canary - apply that stack first."
+            echo "::error::pemc-plan s3:GetObject: s3://${{ vars.LP_CANARY_BUCKET }}/canary.txt does not exist, so this probe is inconclusive (a missing key returns 404 rather than AccessDenied, since pemc-plan still has s3:ListBucket). It should be created by live/sandbox/_bootstrap's aws_s3_object.lp_canary - apply that stack first."
             exit 1
           fi
 
@@ -149,7 +149,7 @@ jobs:
       - name: Configure AWS credentials (management pemc-management-plan)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::730335219774:role/pemc-management-plan
+          role-to-assume: arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-plan
           aws-region: ap-south-1
 
       # pemc-management-plan's identity policy only grants PutObject/DeleteObject
@@ -165,17 +165,17 @@ jobs:
 
           assert_denied "pemc-management-plan s3:PutObject on terraform.tfstate" "AccessDenied" \
             aws s3 cp "$RUNNER_TEMP/probe.txt" \
-              "s3://woofle-pemc-tfstate/${canary_prefix}/terraform.tfstate" \
-              --sse aws:kms --sse-kms-key-id alias/woofle-pemc-tfstate
+              "s3://${{ vars.STATE_BUCKET }}/${canary_prefix}/terraform.tfstate" \
+              --sse aws:kms --sse-kms-key-id ${{ vars.STATE_BUCKET_KMS_ALIAS }}
 
           assert_allowed "pemc-management-plan s3:PutObject on terraform.tfstate.tflock" \
             aws s3 cp "$RUNNER_TEMP/probe.txt" \
-              "s3://woofle-pemc-tfstate/${canary_prefix}/terraform.tfstate.tflock" \
-              --sse aws:kms --sse-kms-key-id alias/woofle-pemc-tfstate
+              "s3://${{ vars.STATE_BUCKET }}/${canary_prefix}/terraform.tfstate.tflock" \
+              --sse aws:kms --sse-kms-key-id ${{ vars.STATE_BUCKET_KMS_ALIAS }}
 
           # Clean up the lock-file canary - pemc-management-plan can delete
           # it too (same ManageLockFiles statement).
-          aws s3 rm "s3://woofle-pemc-tfstate/${canary_prefix}/terraform.tfstate.tflock"
+          aws s3 rm "s3://${{ vars.STATE_BUCKET }}/${canary_prefix}/terraform.tfstate.tflock"
 
       # The apply workflow's divergence check treats a 404 on the reviewed
       # summary as "unverified" and anything else as a hard error. That only
@@ -185,7 +185,7 @@ jobs:
         run: |
           source "$RUNNER_TEMP/lp-assert.sh"
           assert_denied "head-object on a missing reviewed summary" '\(404\)|Not Found' \
-            aws s3api head-object --bucket woofle-pemc-tf-run \
+            aws s3api head-object --bucket ${{ vars.RUN_BUCKET }} \
               --key plans/pr-0/latest/none/summary.json
 
   plan:

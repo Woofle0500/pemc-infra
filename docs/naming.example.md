@@ -4,9 +4,9 @@
 
 | Thing | Value | Notes |
 |---|---|---|
-| Management account | 730335219774 | account ID |
+| Management account | 156766108646 | account ID |
 | Management account email | `<redacted>` | |
-| Sandbox account | 782747473473 | account ID |
+| Sandbox account | 228729941460 | account ID |
 | Sandbox account email | `<redacted>` | |
 | Root email pattern | `<redacted>+<account-name>@gmail.com` | Using plus addressing for root emails of managed accounts |
 | SSO start URL | `<redacted>` | |
@@ -14,10 +14,10 @@
 | Permission Set | `PEMCAdmin` | Set name, with `AdministratorAccess` |
 | CLI profiles | `management` and `sandbox` | Configured using SSO |
 | S3 bucket prefix | `woofle-pemc` | globally unique |
-| State bucket | `woofle-pemc-tfstate` | |
-| Terraform run bucket | `woofle-pemc-tf-run` | Management account; holds per-run plan/apply artifacts, central across all provisioned accounts |
+| State bucket | `woofle-pemc-tfstate-new` | |
+| Terraform run bucket | `woofle-pemc-tf-run-new` | Management account; holds per-run plan/apply artifacts, central across all provisioned accounts |
 | Evidence bucket | `woofle-pemc-evidence` | Object Lock, pending |
-| Canary bucket | `woofle-pemc-lp-canary` | Sandbox account; holds `canary.txt`, a known-existing key the least-privilege assertion probes against (see [plan-least-privilege.md](verification/plan-least-privilege.md)) |
+| Canary bucket | `woofle-pemc-lp-canary-new` | Sandbox account; holds `canary.txt`, a known-existing key the least-privilege assertion probes against (see [plan-least-privilege.md](verification/plan-least-privilege.md)) |
 | KMS key alias (state) | `alias/woofle-pemc-tfstate` | Management account; dedicated to the state bucket |
 | KMS key alias (run) | `alias/woofle-pemc-tf-run` | Management account; dedicated to the Terraform run bucket |
 | KMS key alias (sandbox) | `alias/woofle-pemc-s3` | Sandbox account; shared by the sandbox account's S3 buckets |

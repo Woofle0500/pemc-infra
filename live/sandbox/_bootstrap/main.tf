@@ -133,7 +133,7 @@ module "lp_canary" {
   source = "../../../modules/aws/s3-bucket"
 
   # lp = least-privilege
-  bucket_name = "woofle-pemc-lp-canary"
+  bucket_name = "woofle-pemc-lp-canary-new"
   kms_key_arn = aws_kms_key.storage.arn
 }
 

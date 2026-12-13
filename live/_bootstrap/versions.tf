@@ -7,11 +7,11 @@ terraform {
     }
   }
   backend "s3" {
-    bucket       = "woofle-pemc-tfstate"
+    bucket       = "woofle-pemc-tfstate-new"
     key          = "live/_bootstrap/terraform.tfstate"
     region       = "ap-south-1"
     encrypt      = true
-    kms_key_id   = "arn:aws:kms:ap-south-1:730335219774:key/2a85860d-07ad-4881-9505-12eb93ca2ecf"
+    kms_key_id   = "arn:aws:kms:ap-south-1:156766108646:key/7fa401a2-db04-4abf-ac76-3ac8aa94f4c5"
     use_lockfile = true
   }
 }

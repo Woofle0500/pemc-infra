@@ -49,7 +49,7 @@ jobs:
       - name: Configure AWS credentials (sandbox pemc-plan)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::782747473473:role/pemc-plan
+          role-to-assume: arn:aws:iam::${{ vars.SANDBOX_ACCOUNT_ID }}:role/pemc-plan
           aws-region: ap-south-1
 
       # The S3 backend needs its own web-identity token to assume the
@@ -78,7 +78,7 @@ jobs:
           aws_config_file="$RUNNER_TEMP/aws-config"
           cat > "$aws_config_file" <<EOF
           [profile pemc-state]
-          role_arn = arn:aws:iam::730335219774:role/pemc-management-plan
+          role_arn = arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-plan
           web_identity_token_file = $TOKEN_FILE
           region = ap-south-1
           EOF
@@ -141,7 +141,7 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
           MERGE_SHA: ${{ github.sha }}
           STACK_SLUG: ${{ steps.slug.outputs.slug }}
-          PLAN_URI: s3://woofle-pemc-tf-run/${{ steps.plan-key.outputs.plan_key }}/plan.txt
+          PLAN_URI: s3://${{ vars.RUN_BUCKET }}/${{ steps.plan-key.outputs.plan_key }}/plan.txt
         run: |
           state_serial=$STATE_SERIAL
 
@@ -206,7 +206,7 @@ jobs:
       - name: Configure AWS credentials (management pemc-management-plan)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::730335219774:role/pemc-management-plan
+          role-to-assume: arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-plan
           aws-region: ap-south-1
 
       # Confirms the plan about to be applied still matches what a
@@ -221,7 +221,7 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number }}
           STACK_SLUG: ${{ steps.slug.outputs.slug }}
         run: |
-          reviewed_uri="s3://woofle-pemc-tf-run/plans/pr-${PR_NUMBER}/latest/${STACK_SLUG}/summary.json"
+          reviewed_uri="s3://${{ vars.RUN_BUCKET }}/plans/pr-${PR_NUMBER}/latest/${STACK_SLUG}/summary.json"
           reviewed_file="$RUNNER_TEMP/reviewed-summary.json"
           diff_file="$RUNNER_TEMP/divergence.txt"
 
@@ -280,8 +280,8 @@ jobs:
           KEY: ${{ steps.plan-key.outputs.plan_key }}
         run: |
           for f in plan.txt tfplan summary.json metadata.json; do
-            aws s3 cp "$f" "s3://woofle-pemc-tf-run/${KEY}/${f}" \
-              --sse aws:kms --sse-kms-key-id alias/woofle-pemc-tf-run
+            aws s3 cp "$f" "s3://${{ vars.RUN_BUCKET }}/${KEY}/${f}" \
+              --sse aws:kms --sse-kms-key-id ${{ vars.RUN_BUCKET_KMS_ALIAS }}
           done
 
       # The plan.txt digest lets the approver verify the file
@@ -338,7 +338,7 @@ jobs:
       - name: Configure AWS credentials (management pemc-management-apply)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::730335219774:role/pemc-management-apply
+          role-to-assume: arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-apply
           aws-region: ap-south-1
 
       # The S3 backend authenticates itself with its own web-identity
@@ -364,7 +364,7 @@ jobs:
           aws_config_file="$RUNNER_TEMP/aws-config"
           cat > "$aws_config_file" <<BACKEND
           [profile pemc-state]
-          role_arn = arn:aws:iam::730335219774:role/pemc-management-apply
+          role_arn = arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-apply
           web_identity_token_file = $TOKEN_FILE
           region = ap-south-1
           BACKEND
@@ -384,7 +384,7 @@ jobs:
         working-directory: ${{ inputs.stack }}
         env:
           PLAN_KEY: ${{ needs.plan.outputs.plan_key }}
-        run: aws s3 cp "s3://woofle-pemc-tf-run/${PLAN_KEY}/tfplan" tfplan
+        run: aws s3 cp "s3://${{ vars.RUN_BUCKET }}/${PLAN_KEY}/tfplan" tfplan
 
       - name: Verify plan digest
         working-directory: ${{ inputs.stack }}
@@ -401,7 +401,7 @@ jobs:
       - name: Configure AWS credentials (sandbox pemc-apply)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::782747473473:role/pemc-apply
+          role-to-assume: arn:aws:iam::${{ vars.SANDBOX_ACCOUNT_ID }}:role/pemc-apply
           aws-region: ap-south-1
 
       - name: Terraform apply
@@ -426,7 +426,7 @@ jobs:
         if: failure() && steps.errored.outputs.present == 'true'
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::730335219774:role/pemc-management-apply
+          role-to-assume: arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-apply
           aws-region: ap-south-1
 
       - name: Upload errored state
@@ -435,9 +435,9 @@ jobs:
         env:
           PLAN_KEY: ${{ needs.plan.outputs.plan_key }}
         run: |
-          dest="s3://woofle-pemc-tf-run/${PLAN_KEY}/errored.tfstate"
+          dest="s3://${{ vars.RUN_BUCKET }}/${PLAN_KEY}/errored.tfstate"
           aws s3 cp errored.tfstate "$dest" \
-            --sse aws:kms --sse-kms-key-id alias/woofle-pemc-tf-run
+            --sse aws:kms --sse-kms-key-id ${{ vars.RUN_BUCKET_KMS_ALIAS }}
           echo "::error::Terraform apply FAILED and the state could not be saved to the backend. The in-flight state was rescued to ${dest} - recover it with 'terraform state push'"
 
       # The pemc-state profile re-reads the token file on every terraform
@@ -493,7 +493,7 @@ jobs:
         if: always() && steps.apply-output.outputs.present == 'true'
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: arn:aws:iam::730335219774:role/pemc-management-apply
+          role-to-assume: arn:aws:iam::${{ vars.MGMT_ACCOUNT_ID }}:role/pemc-management-apply
           aws-region: ap-south-1
 
       - name: Upload apply output
@@ -503,8 +503,8 @@ jobs:
         env:
           PLAN_KEY: ${{ needs.plan.outputs.plan_key }}
         run: |
-          aws s3 cp apply.txt "s3://woofle-pemc-tf-run/${PLAN_KEY}/apply.txt" \
-            --sse aws:kms --sse-kms-key-id alias/woofle-pemc-tf-run
+          aws s3 cp apply.txt "s3://${{ vars.RUN_BUCKET }}/${PLAN_KEY}/apply.txt" \
+            --sse aws:kms --sse-kms-key-id ${{ vars.RUN_BUCKET_KMS_ALIAS }}
 
       # Runs even when apply failed, as long as the output was uploaded,
       # so the summary still points at apply.txt.
@@ -521,6 +521,6 @@ jobs:
             fi
             echo "### Apply output"
             echo
-            echo "Full output: \`s3://woofle-pemc-tf-run/${PLAN_KEY}/apply.txt\`"
-            echo "\`aws s3 cp s3://woofle-pemc-tf-run/${PLAN_KEY}/apply.txt - --profile management\`"
+            echo "Full output: \`s3://${{ vars.RUN_BUCKET }}/${PLAN_KEY}/apply.txt\`"
+            echo "\`aws s3 cp s3://${{ vars.RUN_BUCKET }}/${PLAN_KEY}/apply.txt - --profile management\`"
           } >> "$GITHUB_STEP_SUMMARY"
