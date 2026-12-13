@@ -397,8 +397,3 @@ resource "aws_iam_role" "org_account_access" {
     prevent_destroy = true
   }
 }
-
-import {
-  to = aws_iam_role.org_account_access
-  id = "OrganizationAccountAccessRole"
-}
