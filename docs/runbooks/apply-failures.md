@@ -43,7 +43,7 @@ Where to look first: the failed `Apply` job's log, and `apply.txt` in the run bu
 1. Make sure no other apply or plan is running on the stack.
 2. Download it with the `management` profile:
    ```bash
-   aws s3 cp s3://woofle-pemc-tf-run/plans/main/<sha>/<run-id>/<run-attempt>/<stack-slug>/errored.tfstate ./errored.tfstate --profile management
+   aws s3 cp s3://woofle-pemc-tf-run-new/plans/main/<sha>/<run-id>/<run-attempt>/<stack-slug>/errored.tfstate ./errored.tfstate --profile management
    ```
 3. From the stack directory, initialized against its backend, push it:
    ```bash

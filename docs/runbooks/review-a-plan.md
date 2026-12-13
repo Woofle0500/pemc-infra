@@ -7,7 +7,7 @@ Every stack's PR comment includes a truncated summary table and, underneath it, 
 Copy the command straight from the PR comment. It looks like:
 
 ```bash
-aws s3 cp s3://woofle-pemc-tf-run/plans/pr-<n>/runs/<run-id>/<run-attempt>/<stack-slug>/plan.txt - --profile management
+aws s3 cp s3://woofle-pemc-tf-run-new/plans/pr-<n>/runs/<run-id>/<run-attempt>/<stack-slug>/plan.txt - --profile management
 ```
 
 `-` streams it to stdout instead of writing a file. Drop the `-` and add a filename if you'd rather save it locally.

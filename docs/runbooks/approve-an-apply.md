@@ -27,7 +27,7 @@ The summary is public, so it only gives the plan's S3 location and its `plan.txt
 Save the file, and compare its digest against the `plan.txt sha256` line in the summary before reading it:
 
 ```bash
-aws s3 cp s3://woofle-pemc-tf-run/plans/main/<sha>/<run-id>/<run-attempt>/<stack-slug>/plan.txt plan.txt --profile management
+aws s3 cp s3://woofle-pemc-tf-run-new/plans/main/<sha>/<run-id>/<run-attempt>/<stack-slug>/plan.txt plan.txt --profile management
 sha256sum plan.txt
 ```
 
