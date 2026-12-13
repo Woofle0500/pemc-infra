@@ -1,6 +1,19 @@
-output "tf_state_bucket_name" {
+output "tf_state_bucket_id" {
   value = aws_s3_bucket.state_bucket.id
 }
+
+output "tf_state_bucket_arn" {
+  value = aws_s3_bucket.state_bucket.arn
+}
+
+output "tf_state_cmk_arn" {
+  value = aws_kms_key.management_cmk.arn
+}
+
+output "tf_state_cmk_alias" {
+  value = aws_kms_alias.management_cmk.name
+}
+
 
 output "management_cmk_arn" {
   value = aws_kms_key.management_cmk.arn

@@ -16,7 +16,7 @@ variable "cost_center" {
 
 variable "state_bucket_name" {
   type    = string
-  default = "woofle-pemc-tfstate"
+  default = "woofle-pemc-tfstate-new"
 }
 
 variable "management_cmk_alias" {
@@ -27,7 +27,7 @@ variable "management_cmk_alias" {
 
 variable "tf_run_bucket_name" {
   type        = string
-  default     = "woofle-pemc-tf-run"
+  default     = "woofle-pemc-tf-run-new"
   description = "Bucket holding per-run Terraform artifacts (plan outputs written by pemc-management-plan, apply outputs written by pemc-management-apply)."
 }
 
