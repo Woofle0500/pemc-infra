@@ -25,7 +25,7 @@ Plus one allow, in the same step as #4:
 
 ## The canary bucket dependency
 
-Probe #3 needs a key that's known to exist — `pemc-plan`'s `ReadOnlyAccess` grants `s3:ListBucket`, so a missing key returns 404 regardless of whether `s3:GetObject` itself would be denied, which would make the probe pass for the wrong reason. `woofle-pemc-lp-canary/canary.txt` is provisioned by `aws_s3_object.lp_canary` in `live/sandbox/_bootstrap` for exactly this purpose. If that stack hasn't been applied, the probe fails loudly with instructions to apply it first, rather than silently passing on a meaningless 404.
+Probe #3 needs a key that's known to exist — `pemc-plan`'s `ReadOnlyAccess` grants `s3:ListBucket`, so a missing key returns 404 regardless of whether `s3:GetObject` itself would be denied, which would make the probe pass for the wrong reason. `woofle-pemc-lp-canary-new/canary.txt` is provisioned by `aws_s3_object.lp_canary` in `live/sandbox/_bootstrap` for exactly this purpose. If that stack hasn't been applied, the probe fails loudly with instructions to apply it first, rather than silently passing on a meaningless 404.
 
 ## Scope
 

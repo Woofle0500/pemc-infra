@@ -48,7 +48,7 @@ profile = <management-account-profile>
 
 ## State
 
-- Bucket: `woofle-pemc-tfstate`
+- Bucket: `woofle-pemc-tfstate-new`
 - Key: `live/sandbox/_bootstrap/terraform.tfstate`
 - Region: `ap-south-1`
 

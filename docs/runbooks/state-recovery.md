@@ -1,7 +1,7 @@
 # State recovery
 
 Use this runbook when the remote `.tfstate` file is corrupted (due to misconfiguration, state locking hiccup, etc).
-The bucket that stores the tfstate files (`woofle-pemc-tfstate`) has versioning enabled, so the recovery path is just reverting that tfstate file to a working tfstate version.
+The bucket that stores the tfstate files (`woofle-pemc-tfstate-new`) has versioning enabled, so the recovery path is just reverting that tfstate file to a working tfstate version.
 
 But before reverting to a previous version, make sure that it's a tfstate corruption problem rather than KMS key problem by following these steps:
 
@@ -28,14 +28,14 @@ After enabling, try running `terraform plan`. It should be fixed now.
 Take a backup of the current tfstate file for a later analysis. Run: 
 ```bash
 PREFIX="relative/path/to/stack"
-aws s3 cp "s3://woofle-pemc-tfstate/$PREFIX/terraform.tfstate" /path/to/save/backup
+aws s3 cp "s3://woofle-pemc-tfstate-new/$PREFIX/terraform.tfstate" /path/to/save/backup
 ```
 
 Run:
 ```bash
 PREFIX="relative/path/to/stack"
 aws s3api list-object-versions \
-  --bucket woofle-pemc-tfstate \
+  --bucket woofle-pemc-tfstate-new \
   --prefix "$PREFIX/terraform.tfstate" \
   --query 'Versions[].{Key:Key,VersionId:VersionId,IsLatest:IsLatest,LastModified:LastModified}' \
   --output table 
@@ -47,8 +47,8 @@ To revert to that version, run:
 PREFIX="relative/path/to/stack"
 VERSION_ID="copied-version-id"
 aws s3api copy-object \
-  --bucket woofle-pemc-tfstate \
-  --copy-source "woofle-pemc-tfstate/$PREFIX/terraform.tfstate?versionId=$VERSION_ID" \
+  --bucket woofle-pemc-tfstate-new \
+  --copy-source "woofle-pemc-tfstate-new/$PREFIX/terraform.tfstate?versionId=$VERSION_ID" \
   --key "$PREFIX/terraform.tfstate"
 ```
 

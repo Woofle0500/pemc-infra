@@ -1,6 +1,6 @@
 variable "bucket_name" {
   type    = string
-  default = "woofle-pemc-sandbox-storage"
+  default = "woofle-pemc-sandbox-storage-new"
 }
 
 variable "versioning_enabled" {

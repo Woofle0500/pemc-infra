@@ -13,7 +13,7 @@ The CMK itself (`alias/woofle-pemc-s3`) is provisioned in [live/sandbox/_bootstr
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_bucket_name"></a> [bucket\_name](#input\_bucket\_name) | n/a | `string` | `"woofle-pemc-sandbox-storage"` | no |
+| <a name="input_bucket_name"></a> [bucket\_name](#input\_bucket\_name) | n/a | `string` | `"woofle-pemc-sandbox-storage-new"` | no |
 | <a name="input_kms_key_alias"></a> [kms\_key\_alias](#input\_kms\_key\_alias) | alias of the shared sandbox S3 CMK, provisioned in live/sandbox/\_bootstrap | `string` | `"alias/woofle-pemc-s3"` | no |
 | <a name="input_versioning_enabled"></a> [versioning\_enabled](#input\_versioning\_enabled) | n/a | `bool` | `true` | no |
 
@@ -64,7 +64,7 @@ terraform destroy
 
 ## State file
 
-- Bucket: `woofle-pemc-tfstate`
+- Bucket: `woofle-pemc-tfstate-new`
 - Key: `live/sandbox/ap-south-1/storage/terraform.tfstate`
 - Region: `ap-south-1`
 
